@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Alive Frequency is an embodied sound experience for moving between inner states through interactive music, movement, reflection, and living visuals."
+    />
+    <meta name="theme-color" content="#101713" />
+    <title>Alive Frequency · Alive Systems Lab</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="ambient-field" aria-hidden="true">
+      <div class="ambient-field__glow ambient-field__glow--one"></div>
+      <div class="ambient-field__glow ambient-field__glow--two"></div>
+      <div class="ambient-field__grain"></div>
+    </div>
+
+    <header class="site-header">
+      <button class="brand" type="button" data-go-home aria-label="Return to Alive Frequency home">
+        <span class="brand__mark" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </span>
+        <span class="brand__wordmark">Alive Frequency</span>
+      </button>
+
+      <nav class="site-actions" aria-label="Experience controls">
+        <button class="icon-button" type="button" id="theme-toggle" aria-label="Switch to light theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.64 5.64l1.42 1.42m9.88 9.88 1.42 1.42m0-12.72-1.42 1.42M7.06 16.94l-1.42 1.42" />
+            <circle cx="12" cy="12" r="4" />
+          </svg>
+        </button>
+        <button class="icon-button" type="button" id="motion-toggle" aria-label="Reduce motion" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 12h3l2.1-5 4.2 10 2.1-5H20" />
+          </svg>
+        </button>
+        <button class="text-button" type="button" id="about-open">About</button>
+      </nav>
+    </header>
+
+    <main id="app" tabindex="-1">
+      <section class="screen screen--active screen--welcome" id="welcome" data-screen="welcome" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+          <p class="eyebrow">An Alive Systems Lab product</p>
+          <h1 id="welcome-title">Every state<br />has a sound.</h1>
+          <p class="welcome-copy__lead">Every sound can become a doorway.</p>
+          <p class="welcome-copy__body">
+            Arrive as you are. Choose a direction. Shape a living field of music and notice what moves.
+          </p>
+          <div class="welcome-actions">
+            <button class="primary-button" type="button" id="begin-button">
+              Enter the experience
+              <span aria-hidden="true">↗</span>
+            </button>
+            <button class="quiet-button" type="button" id="traces-open">View your traces</button>
+          </div>
+        </div>
+
+        <div class="welcome-orbit" aria-hidden="true">
+          <div class="welcome-orbit__ring welcome-orbit__ring--outer"></div>
+          <div class="welcome-orbit__ring welcome-orbit__ring--inner"></div>
+          <div class="welcome-orbit__core">
+            <span>listen</span>
+          </div>
+          <span class="welcome-orbit__point welcome-orbit__point--one"></span>
+          <span class="welcome-orbit__point welcome-orbit__point--two"></span>
+          <span class="welcome-orbit__point welcome-orbit__point--three"></span>
+        </div>
+      </section>
+
+      <section class="screen screen--choice" id="arrive" data-screen="arrive" aria-labelledby="arrive-title" hidden>
+        <div class="step-shell">
+          <div class="step-meta">
+            <span>01</span>
+            <span>Arrive</span>
+          </div>
+          <div class="step-copy">
+            <p class="eyebrow">No diagnosis. Just notice.</p>
+            <h2 id="arrive-title">What is moving through you?</h2>
+            <p>Choose what feels closest. You can change it before you begin.</p>
+          </div>
+          <div class="choice-field" id="state-choices" role="group" aria-label="Current inner state"></div>
+          <div class="step-actions">
+            <button class="back-button" type="button" data-back="welcome">← Back</button>
+            <button class="primary-button primary-button--compact" type="button" id="state-next" disabled>Choose a direction <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--choice" id="direction" data-screen="direction" aria-labelledby="direction-title" hidden>
+        <div class="step-shell">
+          <div class="step-meta">
+            <span>02</span>
+            <span>Direction</span>
+          </div>
+          <div class="step-copy">
+            <p class="eyebrow">Not a demand. A direction.</p>
+            <h2 id="direction-title">Where would you like to move?</h2>
+            <p>The music will not force a feeling. It will make room for movement.</p>
+          </div>
+          <div class="choice-field choice-field--directions" id="direction-choices" role="group" aria-label="Desired direction"></div>
+          <div class="step-actions">
+            <button class="back-button" type="button" data-back="arrive">← Back</button>
+            <button class="primary-button primary-button--compact" type="button" id="direction-next" disabled>Choose your crossing <span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--choice" id="duration" data-screen="duration" aria-labelledby="duration-title" hidden>
+        <div class="step-shell step-shell--duration">
+          <div class="step-meta">
+            <span>03</span>
+            <span>The crossing</span>
+          </div>
+          <div class="step-copy">
+            <p class="eyebrow">Give the sound some room.</p>
+            <h2 id="duration-title">How long can you stay?</h2>
+            <p>You can leave quietly at any time. There is nothing to complete.</p>
+          </div>
+          <div class="duration-field" id="duration-choices" role="group" aria-label="Journey duration"></div>
+          <div class="journey-summary" id="journey-summary" aria-live="polite"></div>
+          <div class="step-actions">
+            <button class="back-button" type="button" data-back="direction">← Back</button>
+            <button class="primary-button primary-button--compact" type="button" id="crossing-begin" disabled>Begin the crossing <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--crossing" id="crossing" data-screen="crossing" aria-labelledby="crossing-title" hidden>
+        <div class="crossing-topline">
+          <div>
+            <p class="eyebrow" id="scene-name">The field is forming</p>
+            <h2 id="crossing-title"><span id="crossing-state">Arriving</span> <span aria-hidden="true">→</span> <span id="crossing-direction">Becoming</span></h2>
+          </div>
+          <div class="timer" id="timer" aria-label="Time remaining">07:00</div>
+        </div>
+
+        <div class="crossing-stage">
+          <div class="frequency-field" id="frequency-field" aria-label="Interactive sound layers">
+            <div class="frequency-field__ring frequency-field__ring--outer" aria-hidden="true"></div>
+            <div class="frequency-field__ring frequency-field__ring--middle" aria-hidden="true"></div>
+            <div class="frequency-field__ring frequency-field__ring--inner" aria-hidden="true"></div>
+            <div class="frequency-field__pulse" aria-hidden="true"></div>
+            <div class="frequency-core" aria-live="polite">
+              <span class="frequency-core__state" id="audio-status">Gathering sound</span>
+              <span class="frequency-core__instruction">Touch a layer<br />to invite it closer</span>
+            </div>
+
+            <button class="layer-node" type="button" data-layer="atmosphere" style="--node-angle: -90deg; --counter-angle: 90deg" aria-pressed="false">
+              <span class="layer-node__signal" aria-hidden="true"></span>
+              <span>Atmosphere</span>
+            </button>
+            <button class="layer-node" type="button" data-layer="rhythm" style="--node-angle: -18deg; --counter-angle: 18deg" aria-pressed="false">
+              <span class="layer-node__signal" aria-hidden="true"></span>
+              <span>Rhythm</span>
+            </button>
+            <button class="layer-node" type="button" data-layer="harmony" style="--node-angle: 54deg; --counter-angle: -54deg" aria-pressed="false">
+              <span class="layer-node__signal" aria-hidden="true"></span>
+              <span>Harmony</span>
+            </button>
+            <button class="layer-node" type="button" data-layer="melody" style="--node-angle: 126deg; --counter-angle: -126deg" aria-pressed="false">
+              <span class="layer-node__signal" aria-hidden="true"></span>
+              <span>Melody</span>
+            </button>
+            <button class="layer-node" type="button" data-layer="bass" style="--node-angle: 198deg; --counter-angle: -198deg" aria-pressed="false">
+              <span class="layer-node__signal" aria-hidden="true"></span>
+              <span>Bass</span>
+            </button>
+          </div>
+
+          <aside class="sound-controls" aria-label="Playback controls">
+            <button class="play-button" type="button" id="play-toggle" aria-label="Pause the journey">
+              <span class="play-button__pause" aria-hidden="true"><i></i><i></i></span>
+              <span class="play-button__label">Pause</span>
+            </button>
+            <label class="volume-control">
+              <span>Volume</span>
+              <input id="volume" type="range" min="0" max="100" value="72" aria-label="Master volume" />
+            </label>
+            <button class="quiet-button" type="button" id="end-journey">Leave quietly</button>
+          </aside>
+        </div>
+
+        <div class="body-invitation" id="body-invitation" aria-live="polite">
+          <span class="body-invitation__line" aria-hidden="true"></span>
+          <p>Let the first sound arrive before you decide what it means.</p>
+        </div>
+      </section>
+
+      <section class="screen screen--reflection" id="reflection" data-screen="reflection" aria-labelledby="reflection-title" hidden>
+        <div class="reflection-shell">
+          <p class="eyebrow">You crossed the field.</p>
+          <h2 id="reflection-title">What shifted?</h2>
+          <p>You can name it, write one sentence, or leave without recording anything.</p>
+          <div class="reflection-options" id="reflection-choices" role="group" aria-label="What shifted"></div>
+          <label class="reflection-note">
+            <span>One sentence, if there is one</span>
+            <textarea id="reflection-note" rows="3" maxlength="240" placeholder="Something feels…"></textarea>
+          </label>
+          <div class="reflection-actions">
+            <button class="quiet-button" type="button" id="leave-no-trace">Leave without a trace</button>
+            <button class="primary-button primary-button--compact" type="button" id="save-trace">Place this in my constellation <span aria-hidden="true">↗</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen screen--traces" id="traces" data-screen="traces" aria-labelledby="traces-title" hidden>
+        <div class="traces-shell">
+          <div class="traces-copy">
+            <p class="eyebrow">Your state constellation</p>
+            <h2 id="traces-title">A record of returning.</h2>
+            <p>Not a score. Not a streak. Just the traces you chose to leave.</p>
+            <div class="trace-detail" id="trace-detail" aria-live="polite">
+              <span>Select a point to remember the crossing.</span>
+            </div>
+            <button class="primary-button primary-button--compact" type="button" data-go-home>Begin another journey <span aria-hidden="true">→</span></button>
+          </div>
+          <div class="constellation" id="constellation" aria-label="Saved journey traces"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <span>Alive Frequency · <a href="https://alive-systems-lab.vercel.app/" target="_blank" rel="noreferrer">Alive Systems Lab</a></span>
+      <span>Music streamed from <a href="https://soundscape.world/" target="_blank" rel="noreferrer">Soundscape</a> by Mark Racette</span>
+    </footer>
+
+    <dialog class="about-dialog" id="about-dialog">
+      <div class="dialog-header">
+        <p class="eyebrow">About the experience</p>
+        <button class="icon-button" type="button" id="about-close" aria-label="Close about dialog">×</button>
+      </div>
+      <h2>Sound is part of the environment your nervous system inhabits.</h2>
+      <p>
+        Alive Frequency is an embodied listening experiment from Alive Systems Lab. It does not diagnose, prescribe, or promise a particular emotional outcome. You remain the author of the experience.
+      </p>
+      <p>
+        The music is streamed from <a href="https://soundscape.world/" target="_blank" rel="noreferrer">Soundscape</a>, created by Mark Racette. Soundscape media is licensed under
+        <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noreferrer">CC BY-NC-SA 4.0</a>. This prototype is non-commercial.
+      </p>
+      <p class="dialog-small">Your traces stay in this browser. Alive Frequency does not send them anywhere.</p>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
