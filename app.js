@@ -131,11 +131,12 @@ class SoundscapeEngine {
     this.context = null;
     this.master = null;
     this.nodes = new Map();
-    this.controller = null;
   }
 
   async init(sceneId, activeLayers) {
-    await this.stop();
+    // Keep audio creation inside the original tap. Awaiting teardown first can
+    // make mobile Safari treat playback as autoplay and reject it.
+    this.stop();
 
     const AudioContext = window.AudioContext || window.webkitAudioContext;
     if (!AudioContext) throw new Error("Web Audio is not supported in this browser.");
@@ -144,8 +145,7 @@ class SoundscapeEngine {
     this.master = this.context.createGain();
     this.master.gain.value = Number($("#volume").value) / 100;
     this.master.connect(this.context.destination);
-    this.controller = new AbortController();
-    await this.context.resume();
+    const resumePromise = this.context.resume();
 
     const scene = SCENES[sceneId];
     const assets = [
@@ -157,28 +157,52 @@ class SoundscapeEngine {
       })),
     ];
 
-    const decoded = await Promise.all(
-      assets.map(async (asset) => {
-        const path = `${SOUND_BASE}/${sceneId}/${encodeURIComponent(asset.track)}.mp3`;
-        const response = await fetch(path, { mode: "cors", signal: this.controller.signal });
-        if (!response.ok) throw new Error(`Soundscape returned ${response.status}.`);
-        const buffer = await response.arrayBuffer();
-        const audioBuffer = await this.context.decodeAudioData(buffer.slice(0));
-        return { ...asset, audioBuffer };
-      }),
-    );
+    const playPromises = assets.map((asset) => {
+      const media = new Audio();
+      media.crossOrigin = "anonymous";
+      media.preload = "auto";
+      media.loop = true;
+      media.playsInline = true;
+      media.src = `${SOUND_BASE}/${sceneId}/${encodeURIComponent(asset.track)}.mp3`;
 
-    const startAt = this.context.currentTime + 0.12;
-    decoded.forEach((asset) => {
-      const source = this.context.createBufferSource();
+      const source = this.context.createMediaElementSource(media);
       const gain = this.context.createGain();
-      source.buffer = asset.audioBuffer;
-      source.loop = true;
       gain.gain.value = asset.gain;
       source.connect(gain);
       gain.connect(this.master);
-      source.start(startAt);
-      this.nodes.set(asset.id, { source, gain });
+      this.nodes.set(asset.id, { media, source, gain });
+
+      // Calling play synchronously for every layer preserves the user gesture.
+      return media.play();
+    });
+
+    await resumePromise;
+    await this.waitForFirstLayer(playPromises);
+  }
+
+  waitForFirstLayer(playPromises) {
+    return new Promise((resolve, reject) => {
+      let failures = 0;
+      let settled = false;
+      const timeout = window.setTimeout(() => {
+        if (!settled) reject(new Error("Soundscape took too long to answer."));
+      }, 12000);
+
+      playPromises.forEach((promise) => {
+        Promise.resolve(promise).then(() => {
+          if (settled) return;
+          settled = true;
+          window.clearTimeout(timeout);
+          resolve();
+        }).catch((error) => {
+          failures += 1;
+          if (!settled && failures === playPromises.length) {
+            settled = true;
+            window.clearTimeout(timeout);
+            reject(error);
+          }
+        });
+      });
     });
   }
 
@@ -198,25 +222,31 @@ class SoundscapeEngine {
   }
 
   async pause() {
+    this.nodes.forEach(({ media }) => media.pause());
     if (this.context?.state === "running") await this.context.suspend();
   }
 
   async resume() {
-    if (this.context?.state === "suspended") await this.context.resume();
+    const resumePromise = this.context?.state === "suspended" ? this.context.resume() : Promise.resolve();
+    const playPromises = [...this.nodes.values()].map(({ media }) => media.play());
+    await resumePromise;
+    await this.waitForFirstLayer(playPromises);
   }
 
-  async stop() {
-    this.controller?.abort();
-    this.nodes.forEach(({ source }) => {
-      try { source.stop(); } catch (_) { /* already stopped */ }
+  stop() {
+    this.nodes.forEach(({ media, source, gain }) => {
+      media.pause();
+      media.removeAttribute("src");
+      media.load();
+      try { source.disconnect(); } catch (_) { /* already disconnected */ }
+      try { gain.disconnect(); } catch (_) { /* already disconnected */ }
     });
     this.nodes.clear();
     if (this.context && this.context.state !== "closed") {
-      try { await this.context.close(); } catch (_) { /* browser already closed it */ }
+      this.context.close().catch(() => { /* browser already closed it */ });
     }
     this.context = null;
     this.master = null;
-    this.controller = null;
   }
 }
 
